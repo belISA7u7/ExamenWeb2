@@ -1,33 +1,24 @@
-Explicación de la arquitectura seleccionada
-==========================================
-
-Se implementó una API REST sencilla en ASP.NET Core 8 pensada para un sistema de gestión de proyectos.
-
-CAPAS / ELEMENTOS PRINCIPALES
------------------------------
-1. Capa de Modelos (carpeta *Models*)
-   - Allí están las clases de dominio:
-     * Tarea
-     * Miembro
-     * Prioridad
-   - También se definieron los ENUMs que pide el enunciado:
-     * EstadoTarea: ToDo, InProgress, Done.
-     * RolMiembro: Developer, Tester, Lider.
-     * NivelPrioridad: Baja, Media, Alta.
-   - Estos modelos representan directamente las entidades del problema, por lo que es fácil entender y mantener el código.
+1. Capa de Modelos 
+      Tarea
+     Miembro
+      Prioridad
+     EstadoTarea: ToDo, InProgress, Done.
+      RolMiembro: Developer, Tester, Lider.
+      NivelPrioridad: Baja, Media, Alta.
+    Estos modelos representan directamente las entidades del problema, por lo que es fácil entender y mantener el código.
 
 2. Capa de Datos (carpeta *Data*)
-   - Se creó el `ProyectoContext` que hereda de `DbContext`.
-   - Usa Entity Framework Core con **Base de datos en memoria (InMemoryDatabase)** para que el proyecto funcione sin necesidad
+    Se creó el ProyectoContext que hereda de DbContext
+    Usa Entity Framework Core con Base de datos en memoria (InMemoryDatabase) para que el proyecto funcione sin necesidad
      de configurar SQL Server ni cadenas de conexión.
-   - En `OnModelCreating` se cargan datos de ejemplo (`HasData`) para:
-     * Miembros
-     * Prioridades
-     * Tareas
-   - Esto permite que al ejecutar el proyecto ya existan registros para probar todos los métodos.
+    En OnModelCreating se cargan datos de ejemplo (`HasData`) para:
+      Miembros
+     Prioridades
+      Tareas
+   permite que al ejecutar el proyecto ya existan registros para probar todos los método
 
-3. Capa de Controladores (carpeta *Controllers*)
-   - `TareasController` expone los métodos que pide el examen:
+3. Capa de Controladores (carpeta Controllers)
+   TareasController expone los métodos que pide el examen:
      1. Listar tareas            -> GET /api/tareas
      2. Crear tareas             -> POST /api/tareas
      3. Editar tareas            -> PUT /api/tareas/{id}
@@ -35,23 +26,11 @@ CAPAS / ELEMENTOS PRINCIPALES
      5. Ordenar por prioridad    -> GET /api/tareas/ordenadas-por-prioridad
      6. Buscar por título        -> GET /api/tareas/buscar?titulo=...
      7. Listar por miembro       -> GET /api/tareas/miembro/{idMiembro}
-   - El controlador depende del `ProyectoContext` mediante **Inyección de Dependencias**,
+    El controlador depende del ProyectoContext mediante Inyección de Dependencias
      siguiendo las buenas prácticas de ASP.NET Core.
 
 4. Program.cs
-   - Registra el DbContext en memoria:
-       `builder.Services.AddDbContext<ProyectoContext>(options => options.UseInMemoryDatabase("ProyectoDb"));`
-   - Habilita controladores y Swagger para poder probar la API fácilmente desde el navegador.
+   Registra el DbContext en memoria:
+   builder.Services.AddDbContext<ProyectoContext>(options => options.UseInMemoryDatabase("ProyectoDb"));`
+   Habilita controladores y Swagger para poder probar la API fácilmente desde el navegador.
 
-¿POR QUÉ ESTA ARQUITECTURA?
----------------------------
-- Separa claramente responsabilidades:
-  * Modelos -> representan datos y reglas básicas.
-  * Data/DbContext -> maneja el acceso a datos.
-  * Controladores -> exponen la lógica de negocio mediante endpoints HTTP.
-- Sigue el estilo típico de un proyecto real con ASP.NET Core + Entity Framework,
-  pero simplificado para un examen.
-- El uso de InMemoryDatabase permite que el proyecto se ejecute en cualquier máquina
-  sin configuraciones extra, algo ideal para prácticas y evaluaciones.
-- Mantiene un diseño limpio, fácil de extender en el futuro (por ejemplo, agregando
-  más entidades o cambiando a SQL Server solo modificando la configuración del DbContext).
